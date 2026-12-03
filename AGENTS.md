@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Testing Rules
+
+- Run cross-organization RLS tests (`supabase/tests/rls_cross_org.sql`) inside a `BEGIN ... ROLLBACK` transaction without modifying existing RLS policies, so tests leave zero rows in live or append-only tables (`audit_log`, `case_events`, `causal_analysis_history`).
