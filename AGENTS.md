@@ -11,4 +11,4 @@
 
 ## Testing Rules
 
-- Run cross-organization RLS tests (`supabase/tests/rls_cross_org.sql`) inside a `BEGIN ... ROLLBACK` transaction without modifying existing RLS policies, so tests leave zero rows in live or append-only tables (`audit_log`, `case_events`, `causal_analysis_history`).
+- Run cross-organization RLS tests (`supabase/tests/rls_cross_org.sql`) inside a `BEGIN ... ROLLBACK` transaction without modifying existing RLS policies; CI (`.github/workflows/rls-tests.yml` via `scripts/ci-rls.sh`) replays all migrations on an ephemeral Postgres container and asserts all 28 checks pass.

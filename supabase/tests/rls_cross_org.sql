@@ -255,6 +255,10 @@ BEGIN
     RAISE NOTICE '%', txt;
   END LOOP;
 
+  IF COALESCE(array_length(results, 1), 0) <> 28 THEN
+    RAISE EXCEPTION 'Expected 28 RLS checks, but ran %', COALESCE(array_length(results, 1), 0);
+  END IF;
+
   IF array_length(failures, 1) IS NOT NULL THEN
     RAISE EXCEPTION 'RLS cross-org tests failed (% failed): % | FULL REPORT: %',
       array_length(failures, 1),
