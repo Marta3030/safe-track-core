@@ -43,9 +43,9 @@ BEGIN
     (user_b, 'prevencionista');
 
   -- 2. Seed baseline records for Org A (and own records for Org B to test org reassignment)
-  INSERT INTO public.cases (id, organization_id, title, reported_by, created_by) VALUES
-    (case_a, org_a, 'Caso A original', user_a, user_a),
-    (case_b, org_b, 'Caso B original', user_b, user_b);
+  INSERT INTO public.cases (id, organization_id, code, title, reported_by, created_by) VALUES
+    (case_a, org_a, 'RLS-A-' || substr(case_a::text, 1, 8), 'Caso A original', user_a, user_a),
+    (case_b, org_b, 'RLS-B-' || substr(case_b::text, 1, 8), 'Caso B original', user_b, user_b);
 
   INSERT INTO public.investigations (id, case_id, lead_investigator_id, facts_summary, created_by) VALUES
     (inv_a, case_a, user_a, 'Hechos A', user_a);
@@ -74,8 +74,8 @@ BEGIN
 
   blocked := false;
   BEGIN
-    INSERT INTO public.cases (organization_id, title, reported_by, created_by)
-      VALUES (org_a, 'Caso intruso B->A', user_b, user_b);
+    INSERT INTO public.cases (organization_id, code, title, reported_by, created_by)
+      VALUES (org_a, 'RLS-X-' || substr(org_a::text, 1, 8), 'Caso intruso B->A', user_b, user_b);
   EXCEPTION WHEN insufficient_privilege THEN blocked := true;
   END;
   results := array_append(results, format('[%s] cases.cross_org_insert: %s', CASE WHEN blocked THEN 'PASS' ELSE 'FAIL' END, CASE WHEN blocked THEN 'rejected by RLS (42501)' ELSE 'ALLOWED cross-org INSERT into Org A' END));
