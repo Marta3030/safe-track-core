@@ -11,4 +11,4 @@
 
 ## Testing Rules
 
-- Run cross-organization RLS tests (`supabase/tests/rls_cross_org.sql`) inside a `BEGIN ... ROLLBACK` transaction without modifying existing RLS policies; CI (`.github/workflows/rls-tests.yml` via `scripts/ci-rls.sh`) replays all migrations on an ephemeral Postgres container and asserts all 28 checks pass.
+- Run RLS checks (`supabase/tests/rls_structure_check.sql` and `supabase/tests/rls_cross_org.sql` inside `BEGIN ... ROLLBACK`) without modifying existing RLS policies; CI (`.github/workflows/rls-tests.yml` via `scripts/ci-rls.sh`) replays all migrations on an ephemeral Postgres container and asserts structural RLS invariants plus all 28 cross-org checks pass.

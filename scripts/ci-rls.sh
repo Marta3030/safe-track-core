@@ -28,5 +28,8 @@ for f in "${ROOT_DIR}"/drizzle/migrations/*.sql; do
   "${PSQL[@]}" -f "${f}"
 done
 
+echo "==> Running structural RLS check across all public tables"
+"${PSQL[@]}" -f "${ROOT_DIR}/supabase/tests/rls_structure_check.sql"
+
 echo "==> Running 28 cross-organization RLS checks"
 "${SCRIPT_DIR}/test-rls.sh"
