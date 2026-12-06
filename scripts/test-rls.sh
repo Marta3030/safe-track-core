@@ -3,9 +3,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_cross_org.sql"
+AUTHZ_SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_authz_escalation.sql"
 
-if [[ ! -f "${SQL_FILE}" ]]; then
-  echo "Error: test file not found at ${SQL_FILE}" >&2
+if [[ ! -f "${SQL_FILE}" || ! -f "${AUTHZ_SQL_FILE}" ]]; then
+  echo "Error: RLS test file(s) not found under supabase/tests/" >&2
   exit 1
 fi
 
@@ -22,4 +23,5 @@ if ! psql "${PSQL_ARGS[@]}" -c "BEGIN; SET LOCAL ROLE authenticated; ROLLBACK;" 
 fi
 
 psql "${PSQL_ARGS[@]}" -f "${SQL_FILE}"
-echo "All cross-organization RLS tests passed (transaction rolled back)."
+psql "${PSQL_ARGS[@]}" -f "${AUTHZ_SQL_FILE}"
+echo "All cross-organization and authorization RLS tests passed (transactions rolled back)."
