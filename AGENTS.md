@@ -11,4 +11,4 @@
 
 ## Testing Rules
 
-- Run RLS checks (`supabase/tests/rls_structure_check.sql`, `supabase/tests/rls_cross_org.sql`, and `supabase/tests/rls_authz_escalation.sql` inside `BEGIN ... ROLLBACK`) without modifying existing RLS policies; CI (`.github/workflows/rls-tests.yml` via `scripts/ci-rls.sh`) replays all migrations on an ephemeral Postgres container and asserts structural invariants, 28 cross-org checks, and 15 role/membership authz checks pass.
+- Run RLS checks (`supabase/tests/rls_structure_check.sql`, `supabase/tests/rls_cross_org.sql`, `supabase/tests/rls_authz_escalation.sql`, and `supabase/tests/rls_authz_inactive_user.sql` inside `BEGIN ... ROLLBACK`) without modifying existing RLS policies; CI (`.github/workflows/rls-tests.yml` via `scripts/ci-rls.sh`) replays all migrations on an ephemeral Postgres container and asserts structural invariants, 28 cross-org checks, 15 role/membership authz checks, and 26 inactive-user authz checks pass.
