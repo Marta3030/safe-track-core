@@ -15,7 +15,7 @@ import { ROLE_LABELS, type AppRole } from "@/lib/roles";
 type AppHeaderProps = {
   title: string;
   subtitle?: string | undefined;
-  role: AppRole;
+  role: AppRole | null;
   userName: string;
   email: string;
   onOpenMenu: () => void;
@@ -80,7 +80,9 @@ export function AppHeader({
               </span>
               <span className="hidden text-left text-sm leading-tight lg:block">
                 <span className="block max-w-36 truncate font-medium">{userName}</span>
-                <span className="block text-xs text-muted-foreground">{ROLE_LABELS[role]}</span>
+                <span className="block text-xs text-muted-foreground">
+                {role ? ROLE_LABELS[role] : "Sin rol asignado"}
+              </span>
               </span>
             </Button>
           </DropdownMenuTrigger>

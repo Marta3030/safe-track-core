@@ -6,14 +6,14 @@ import { ROLE_LABELS, type AppRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 type AppSidebarProps = {
-  role: AppRole;
+  role: AppRole | null;
   userName: string;
   onNavigate?: () => void;
   onSignOut: () => void;
 };
 
 export function AppSidebar({ role, userName, onNavigate, onSignOut }: AppSidebarProps) {
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(role));
+  const items = role ? NAV_ITEMS.filter((item) => item.roles.includes(role)) : [];
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -49,7 +49,9 @@ export function AppSidebar({ role, userName, onNavigate, onSignOut }: AppSidebar
           <p className="truncate text-sm font-semibold text-sidebar-accent-foreground">
             {userName}
           </p>
-          <p className="truncate text-xs text-sidebar-foreground/60">{ROLE_LABELS[role]}</p>
+          <p className="truncate text-xs text-sidebar-foreground/60">
+            {role ? ROLE_LABELS[role] : "Sin rol asignado"}
+          </p>
         </div>
         <button
           type="button"

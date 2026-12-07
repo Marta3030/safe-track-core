@@ -10,7 +10,7 @@ import type { AppRole } from "@/lib/roles";
 type AppLayoutProps = {
   title: string;
   subtitle?: string | undefined;
-  role: AppRole;
+  role: AppRole | null;
   userName: string;
   email: string;
   children: ReactNode;
