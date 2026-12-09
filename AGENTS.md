@@ -11,6 +11,8 @@
 
 ## Testing Rules
 
+- Run the dedicated Storage inactive-account suite inside BEGIN/ROLLBACK with active-account positive controls and identical claims after persisted deactivation; this verifies access revocation without changing policies or leaving test files.
+
 - Authorization must check persisted active-account status through non-recursive security-definer helpers and restrictive RLS gates; this blocks self/owner paths without widening or replacing existing organization/role policies.
 - The inactive-account suite extends the original 26 assertions to 50, including self/owner paths, Storage and protected RPCs; CI must keep running all 28 cross-org and 15 escalation assertions as well.
 

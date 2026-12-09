@@ -5,8 +5,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_cross_org.sql"
 AUTHZ_SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_authz_escalation.sql"
 INACTIVE_SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_authz_inactive_user.sql"
+STORAGE_SQL_FILE="${SCRIPT_DIR}/../supabase/tests/rls_storage_inactive_user.sql"
 
-if [[ ! -f "${SQL_FILE}" || ! -f "${AUTHZ_SQL_FILE}" || ! -f "${INACTIVE_SQL_FILE}" ]]; then
+if [[ ! -f "${SQL_FILE}" || ! -f "${AUTHZ_SQL_FILE}" || ! -f "${INACTIVE_SQL_FILE}" || ! -f "${STORAGE_SQL_FILE}" ]]; then
   echo "Error: RLS test file(s) not found under supabase/tests/" >&2
   exit 1
 fi
@@ -26,4 +27,5 @@ fi
 psql "${PSQL_ARGS[@]}" -f "${SQL_FILE}"
 psql "${PSQL_ARGS[@]}" -f "${AUTHZ_SQL_FILE}"
 psql "${PSQL_ARGS[@]}" -f "${INACTIVE_SQL_FILE}"
-echo "All cross-organization, role/membership, and inactive-user RLS tests passed (transactions rolled back)."
+psql "${PSQL_ARGS[@]}" -f "${STORAGE_SQL_FILE}"
+echo "All cross-organization, role/membership, inactive-user, and Storage RLS tests passed (transactions rolled back)."

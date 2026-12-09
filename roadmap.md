@@ -1,6 +1,7 @@
 # Roadmap Safety360 HSEQ
 
 ## Seguridad de cuentas desactivadas
+- [ ] Añadir y verificar 8 pruebas específicas de evidencias en Storage: consulta, subida y eliminación, controles de cuenta activa y revocación con la misma sesión; integrar en CI sin cambiar políticas.
 - [x] Exigir cuenta activa en autorización y añadir una barrera RLS restrictiva sin alterar permisos existentes.
 - [x] Ampliar pruebas de cuentas desactivadas y ejecutar todas las comprobaciones RLS en una base aislada (28 multiempresa, 15 autorización y 50 cuentas desactivadas).
 
