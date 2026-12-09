@@ -16,12 +16,16 @@ DECLARE
   inv_a uuid := gen_random_uuid();
   plan_a uuid := gen_random_uuid();
   action_a uuid := gen_random_uuid();
+  evidence_a uuid := gen_random_uuid();
+  notification_a uuid := gen_random_uuid();
+  storage_a uuid := gen_random_uuid();
   hazard_a uuid := gen_random_uuid();
   training_a uuid := gen_random_uuid();
   cnt int;
   got_active boolean;
   blocked boolean;
   txt text;
+  check_row record;
   results text[] := ARRAY[]::text[];
   failures text[] := ARRAY[]::text[];
 BEGIN
@@ -65,8 +69,15 @@ BEGIN
   INSERT INTO public.action_plans (id, organization_id, case_id, title, owner_id, created_by) VALUES
     (plan_a, org_a, case_a, 'Plan Org A', inactive_admin_a, active_admin_a);
 
-  INSERT INTO public.actions (id, action_plan_id, description, responsible_id, created_by) VALUES
-    (action_a, plan_a, 'Accion Org A', inactive_admin_a, active_admin_a);
+  INSERT INTO public.actions (id, action_plan_id, description, responsible_id, created_by, status) VALUES
+    (action_a, plan_a, 'Accion Org A', inactive_admin_a, active_admin_a, 'en_verificacion');
+
+  INSERT INTO public.case_evidences (id, case_id, file_path, file_name, created_by) VALUES
+    (evidence_a, case_a, org_a || '/' || case_a || '/inactive.png', 'inactive.png', inactive_admin_a);
+  INSERT INTO public.notifications (id, user_id, organization_id, kind, title) VALUES
+    (notification_a, inactive_admin_a, org_a, 'test', 'Aviso para usuario desactivado');
+  INSERT INTO storage.objects (id, bucket_id, name) VALUES
+    (storage_a, 'case-evidences', org_a || '/' || case_a || '/inactive.png');
 
   INSERT INTO public.hazards (id, organization_id, work_center_id, area_id, activity, hazard, risk, owner_id, created_by) VALUES
     (hazard_a, org_a, wc_a, area_a, 'Operacion grua', 'Carga suspendida', 'Aplastamiento', inactive_admin_a, active_admin_a);
@@ -108,6 +119,72 @@ BEGIN
   results := array_append(results, format('[%s] cases.inactive_select_blocked: rows=%s (expected 0)',
     CASE WHEN cnt = 0 THEN 'PASS' ELSE 'FAIL' END, cnt));
   IF cnt <> 0 THEN failures := array_append(failures, 'cases.inactive_select_blocked'); END IF;
+
+  -- Additional owner/self paths and security-definer helpers (18 checks).
+  -- Every query targets seeded records, so removing the active gate makes these fail.
+  FOR check_row IN SELECT * FROM (VALUES
+    ('account.inactive_check_false', 'SELECT public.is_active_account()::int'),
+    ('account.inactive_org_null', 'SELECT (public.current_org_id() IS NOT NULL)::int'),
+    ('account.inactive_role_false', format('SELECT public.has_role(%L::uuid, ''administrador'')::int', inactive_admin_a)),
+    ('account.inactive_manager_false', format('SELECT public.is_hse_manager(%L::uuid)::int', inactive_admin_a)),
+    ('profiles.inactive_self_read_blocked', format('SELECT count(*) FROM public.profiles WHERE id = %L::uuid', inactive_admin_a)),
+    ('roles.inactive_self_read_blocked', format('SELECT count(*) FROM public.user_roles WHERE user_id = %L::uuid', inactive_admin_a)),
+    ('actions.inactive_owner_update_blocked', format('WITH changed AS (UPDATE public.actions SET description = ''Hack'' WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', action_a)),
+    ('actions.inactive_owner_delete_blocked', format('WITH changed AS (DELETE FROM public.actions WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', action_a)),
+    ('evidences.inactive_creator_read_blocked', format('SELECT count(*) FROM public.case_evidences WHERE id = %L::uuid', evidence_a)),
+    ('evidences.inactive_creator_update_blocked', format('WITH changed AS (UPDATE public.case_evidences SET description = ''Hack'' WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', evidence_a)),
+    ('evidences.inactive_creator_delete_blocked', format('WITH changed AS (DELETE FROM public.case_evidences WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', evidence_a)),
+    ('notifications.inactive_self_read_blocked', format('SELECT count(*) FROM public.notifications WHERE id = %L::uuid', notification_a)),
+    ('notifications.inactive_self_update_blocked', format('WITH changed AS (UPDATE public.notifications SET read_at = now() WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', notification_a)),
+    ('notifications.inactive_self_delete_blocked', format('WITH changed AS (DELETE FROM public.notifications WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', notification_a)),
+    ('storage.inactive_read_blocked', format('SELECT count(*) FROM storage.objects WHERE id = %L::uuid', storage_a)),
+    ('storage.inactive_update_blocked', format('WITH changed AS (UPDATE storage.objects SET name = %L WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', org_a || '/' || case_a || '/hack.png', storage_a)),
+    ('storage.inactive_delete_blocked', format('WITH changed AS (DELETE FROM storage.objects WHERE id = %L::uuid RETURNING id) SELECT count(*) FROM changed', storage_a)),
+    ('investigations.inactive_lead_edit_false', format('SELECT public.can_edit_investigation(%L::uuid)::int', inv_a))
+  ) AS checks(label, query)
+  LOOP
+    EXECUTE check_row.query INTO cnt;
+    results := array_append(results, format('[%s] %s: result=%s (expected 0)',
+      CASE WHEN cnt = 0 THEN 'PASS' ELSE 'FAIL' END, check_row.label, cnt));
+    IF cnt IS DISTINCT FROM 0 THEN failures := array_append(failures, check_row.label); END IF;
+  END LOOP;
+
+  -- Denied INSERTs must be rejected by RLS (42501), not by missing table grants.
+  blocked := false;
+  BEGIN
+    INSERT INTO storage.objects (bucket_id, name) VALUES
+      ('case-evidences', org_a || '/' || case_a || '/new.png');
+  EXCEPTION WHEN insufficient_privilege THEN blocked := true;
+  END;
+  results := array_append(results, format('[%s] storage.inactive_insert_blocked', CASE WHEN blocked THEN 'PASS' ELSE 'FAIL' END));
+  IF NOT blocked THEN failures := array_append(failures, 'storage.inactive_insert_blocked'); END IF;
+
+  blocked := false;
+  BEGIN
+    INSERT INTO public.case_evidences (case_id, file_path, created_by) VALUES
+      (case_a, org_a || '/' || case_a || '/new.png', inactive_admin_a);
+  EXCEPTION WHEN insufficient_privilege THEN blocked := true;
+  END;
+  results := array_append(results, format('[%s] evidences.inactive_insert_blocked', CASE WHEN blocked THEN 'PASS' ELSE 'FAIL' END));
+  IF NOT blocked THEN failures := array_append(failures, 'evidences.inactive_insert_blocked'); END IF;
+
+  blocked := false;
+  BEGIN
+    PERFORM public.case_closure_checklist(case_a);
+  EXCEPTION WHEN raise_exception THEN
+    blocked := SQLERRM = 'Sin acceso';
+  END;
+  results := array_append(results, format('[%s] cases.inactive_checklist_blocked', CASE WHEN blocked THEN 'PASS' ELSE 'FAIL' END));
+  IF NOT blocked THEN failures := array_append(failures, 'cases.inactive_checklist_blocked'); END IF;
+
+  blocked := false;
+  BEGIN
+    PERFORM public.verify_action(action_a, true, true, true, true, 'eficaz', NULL, current_date);
+  EXCEPTION WHEN raise_exception THEN
+    blocked := SQLERRM = 'Sólo prevención o administración puede verificar eficacia';
+  END;
+  results := array_append(results, format('[%s] actions.inactive_verification_blocked', CASE WHEN blocked THEN 'PASS' ELSE 'FAIL' END));
+  IF NOT blocked THEN failures := array_append(failures, 'actions.inactive_verification_blocked'); END IF;
 
   SELECT count(*) INTO cnt FROM public.investigations WHERE id = inv_a;
   results := array_append(results, format('[%s] investigations.inactive_select_blocked: rows=%s (expected 0)',
@@ -252,14 +329,25 @@ BEGIN
     CASE WHEN cnt = 1 THEN 'PASS' ELSE 'FAIL' END, cnt));
   IF cnt <> 1 THEN failures := array_append(failures, 'cases.active_member_update_allowed'); END IF;
 
+  SELECT count(*) INTO cnt FROM storage.objects WHERE id = storage_a;
+  results := array_append(results, format('[%s] storage.active_member_read_allowed: rows=%s (expected 1)',
+    CASE WHEN cnt = 1 THEN 'PASS' ELSE 'FAIL' END, cnt));
+  IF cnt <> 1 THEN failures := array_append(failures, 'storage.active_member_read_allowed'); END IF;
+
+  SELECT (public.is_active_account() AND public.current_org_id() = org_a
+    AND public.has_role(active_admin_a, 'administrador'))::int INTO cnt;
+  results := array_append(results, format('[%s] account.active_admin_permissions_preserved: result=%s (expected 1)',
+    CASE WHEN cnt = 1 THEN 'PASS' ELSE 'FAIL' END, cnt));
+  IF cnt IS DISTINCT FROM 1 THEN failures := array_append(failures, 'account.active_admin_permissions_preserved'); END IF;
+
   RESET ROLE;
 
   FOREACH txt IN ARRAY results LOOP
     RAISE NOTICE '%', txt;
   END LOOP;
 
-  IF COALESCE(array_length(results, 1), 0) <> 26 THEN
-    RAISE EXCEPTION 'Expected 26 inactive-user authz checks, but ran %', COALESCE(array_length(results, 1), 0);
+  IF COALESCE(array_length(results, 1), 0) <> 50 THEN
+    RAISE EXCEPTION 'Expected 50 inactive-user authz checks, but ran %', COALESCE(array_length(results, 1), 0);
   END IF;
 
   IF array_length(failures, 1) IS NOT NULL THEN

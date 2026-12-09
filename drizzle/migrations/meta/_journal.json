@@ -64,6 +64,13 @@
       "when": 1796410919496,
       "tag": "0008_scope_cases_insert_by_organization",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796815204087,
+      "tag": "0009_require_active_account_authorization",
+      "breakpoints": true
     }
   ]
 }

@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS storage.objects (
   name text
 );
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- Managed Storage grants are absent from this stub; emulate them so tests exercise RLS.
+GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
+GRANT ALL ON storage.objects TO service_role;
 
 CREATE OR REPLACE FUNCTION storage.foldername(name text)
 RETURNS text[]

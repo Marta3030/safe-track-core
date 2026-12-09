@@ -104,6 +104,22 @@ BEGIN
     );
   END LOOP;
 
+  -- 6. Every business table must intersect its permissive policies with the active-account gate.
+  FOR rec IN
+    SELECT c.relname AS tbl
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_policies p
+        WHERE p.schemaname = 'public' AND p.tablename = c.relname
+          AND p.policyname = 'require_active_account' AND p.permissive = 'RESTRICTIVE'
+          AND p.cmd = 'ALL' AND p.roles = ARRAY['authenticated']::name[]
+          AND p.qual ~ 'is_active_account\(\)' AND p.with_check ~ 'is_active_account\(\)'
+      )
+  LOOP
+    issues := array_append(issues, format('Missing restrictive active-account gate on public.%I', rec.tbl));
+  END LOOP;
+
   IF array_length(issues, 1) IS NOT NULL THEN
     RAISE EXCEPTION 'Structural RLS check failed (% issues): %',
       array_length(issues, 1),

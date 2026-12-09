@@ -48,7 +48,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client
 
-      - name: Run migrations, structural RLS check, 28 cross-org, 15 escalation & 26 inactive-user assertions
+      - name: Run migrations, structural RLS check, 28 cross-org, 15 escalation & 50 inactive-user assertions
         env:
           DATABASE_URL: postgres://postgres:rls_ci_password@127.0.0.1:5432/safety360_rls_ci?sslmode=disable
         run: bash scripts/ci-rls.sh

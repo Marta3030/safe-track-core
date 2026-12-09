@@ -1,5 +1,9 @@
 # Roadmap Safety360 HSEQ
 
+## Seguridad de cuentas desactivadas
+- [x] Exigir cuenta activa en autorización y añadir una barrera RLS restrictiva sin alterar permisos existentes.
+- [x] Ampliar pruebas de cuentas desactivadas y ejecutar todas las comprobaciones RLS en una base aislada (28 multiempresa, 15 autorización y 50 cuentas desactivadas).
+
 - [x] Fase 1 · Arquitectura, diseño y navegación
 - [x] Fase 2 · Modelo de datos en Cloud (tablas, RLS, índices)
 - [x] Fase 3 · Módulo Accidentes e Incidentes

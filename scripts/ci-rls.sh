@@ -31,5 +31,5 @@ done
 echo "==> Running structural RLS check across all public tables"
 "${PSQL[@]}" -f "${ROOT_DIR}/supabase/tests/rls_structure_check.sql"
 
-echo "==> Running 28 cross-organization + 15 escalation + 26 inactive-user RLS checks"
+echo "==> Running 28 cross-organization + 15 escalation + 50 inactive-user RLS checks"
 "${SCRIPT_DIR}/test-rls.sh"

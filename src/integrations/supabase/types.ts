@@ -1656,6 +1656,7 @@ export type Database = {
         Returns: boolean
       }
       investigation_in_my_org: { Args: { _inv: string }; Returns: boolean }
+      is_active_account: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_hse_manager: { Args: { _user_id: string }; Returns: boolean }
       is_hse_writer: { Args: Record<PropertyKey, never>; Returns: boolean }
       matrix_level: {
