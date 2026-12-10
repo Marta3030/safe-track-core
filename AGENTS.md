@@ -11,6 +11,8 @@
 
 ## Testing Rules
 
+- Run the dedicated active-account Storage suite for all existing roles with authenticated own-organization upload/read/delete and privileged deletion readback inside BEGIN/ROLLBACK; positive tests detect accidental denial without changing policies.
+
 - Run Storage cross-organization tests in both directions with active administrators, own-organization controls and privileged readback inside BEGIN/ROLLBACK; this detects isolation regressions without changing policies or persisting evidence fixtures.
 
 - Run the dedicated Storage inactive-account suite inside BEGIN/ROLLBACK with active-account positive controls and identical claims after persisted deactivation; this verifies access revocation without changing policies or leaving test files.
