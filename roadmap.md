@@ -1,5 +1,8 @@
 # Roadmap Safety360 HSEQ
 
+## Aislamiento de evidencias entre empresas
+- [x] Añadir 16 pruebas de Storage entre cuentas activas de dos empresas, con controles positivos y confirmación de evidencias intactas; integrar en CI y ejecutar todas las comprobaciones sin modificar políticas. Pasaron las 117 comprobaciones y el control estructural en PostgreSQL 16 aislado; control negativo detectado en ambas direcciones y cero datos de prueba persistidos.
+
 ## Seguridad de cuentas desactivadas
 - [x] Añadir y verificar 8 pruebas específicas de evidencias en Storage: consulta, subida y eliminación, controles de cuenta activa y revocación con la misma sesión; integrar en CI sin cambiar políticas. Suite completa: 101 comprobaciones y control estructural aprobados en PostgreSQL 16 aislado; control negativo detectado y sin datos de prueba persistidos.
 - [x] Exigir cuenta activa en autorización y añadir una barrera RLS restrictiva sin alterar permisos existentes.
